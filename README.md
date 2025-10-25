@@ -28,7 +28,7 @@ You can run this application either directly on your machine or using Docker. Ch
 
 1. **Clone this repository**
    ```bash
-   git clone <your-repo-url>
+   git clone [<your-repo-url>](https://github.com/AnjaBuckley/RAG-Meeting-Transcripts-QA-System.git)
    cd <your-repo-directory>
    ```
 
