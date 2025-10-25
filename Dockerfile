@@ -15,8 +15,10 @@ WORKDIR /app
 
 # Copy application files
 COPY requirements.txt .
+COPY config.py .
 COPY rag_streamlit.py .
 COPY rag_meeting_qa.py .
+COPY inspect_chroma_db.py .
 
 # Create directory for meeting transcripts
 RUN mkdir -p /app/meeting_transcripts
