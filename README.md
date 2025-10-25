@@ -2,17 +2,36 @@
 
 "Welcome to your local Retrieval-Augmented Generation (RAG) Meeting Transcripts QA system! This project lets you ask questions about your meeting transcripts by leveraging Ollama language models and embeddings—all running locally on your machine."
 
-## 🚀 What does it do?
-- Loads your meeting transcripts (as `.txt` files)
-- Splits them into smart, searchable chunks
-- Embeds them using HuggingFace models
-- Stores them in a local Chroma vector database
-- Lets you ask questions and get answers (with sources!) using a local Ollama LLM (like qwen3)
-- Includes a Streamlit interface for easy local interaction!
+## What does it do?
 
-## 💻 System Requirements
+- **Loads** your meeting transcripts (as `.txt` files)
+- **Splits** them into smart, searchable chunks
+- **Embeds** them using HuggingFace models
+- **Stores** them in a local Chroma vector database with persistence
+- **Answers** your questions with sources using a local Ollama LLM (like qwen3)
+- **Provides** both CLI and Streamlit interfaces for easy interaction
 
-- **Disk Space**: 
+## New Features
+
+### Enhanced Capabilities
+- **Smart Vector Store Persistence**: Automatically reuses existing embeddings to save time
+- **Comprehensive Error Handling**: Clear error messages and graceful degradation
+- **Robust Logging**: Detailed logs for debugging and monitoring
+- **Configuration Management**: Easy customization via environment variables
+- **Type Safety**: Full type hints for better IDE support and fewer bugs
+- **Enhanced Streamlit UI**: Chat history, statistics dashboard, and rebuild options
+- **Database Inspector**: Command-line tool to analyze your vector database
+
+### Improved User Experience
+- **Chat History**: Keep track of your conversations in the Streamlit UI
+- **Statistics Dashboard**: See how many transcripts and embeddings are loaded
+- **Rebuild on Demand**: Refresh the vector store when you add new transcripts
+- **Better Error Messages**: Helpful suggestions when things go wrong
+- **Multiple File Encoding Support**: Handles both UTF-8 and Latin-1 encoded files
+
+## System Requirements
+
+- **Disk Space**:
   - At least 16GB free space for the Docker image and Ollama model
   - qwen3:8b model size: ~8GB
   - Additional space for your meeting transcripts and the vector database
@@ -20,7 +39,7 @@
 - **Docker**: If using Docker setup
 - **Python**: 3.9+ if using local setup
 
-## 🛠️ Setup Instructions
+## Setup Instructions
 
 You can run this application either directly on your machine or using Docker. Choose the method that works best for you:
 
@@ -29,7 +48,7 @@ You can run this application either directly on your machine or using Docker. Ch
 1. **Clone this repository**
    ```bash
    git clone https://github.com/AnjaBuckley/RAG-Meeting-Transcripts-QA-System.git
-   cd <your-repo-directory>
+   cd RAG-Meeting-Transcripts-QA-System
    ```
 
 2. **Prepare your meeting transcripts**
@@ -56,76 +75,237 @@ You can run this application either directly on your machine or using Docker. Ch
 
 ### Option B: Local Setup
 
-### 1. Clone this repository
+1. **Clone this repository**
+   ```bash
+   git clone https://github.com/AnjaBuckley/RAG-Meeting-Transcripts-QA-System.git
+   cd RAG-Meeting-Transcripts-QA-System
+   ```
+
+2. **Install dependencies**
+
+   It's best to use a virtual environment. With [uv](https://github.com/astral-sh/uv):
+   ```bash
+   uv venv
+   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+   uv pip install -r requirements.txt
+   ```
+
+   Or with standard pip:
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+
+3. **Prepare your meeting transcripts**
+   - Create a folder called `meeting_transcripts` in the project root
+   - Add your `.txt` transcript files to this folder
+
+4. **Start your Ollama model**
+   - Make sure you have [Ollama](https://ollama.com/) installed and running locally
+   - Pull a model (e.g., qwen3:8b):
+     ```bash
+     ollama pull qwen3:8b
+     ollama serve
+     ```
+
+5. **Run the QA system**
+
+   #### A. Streamlit Interface (Recommended!)
+   ```bash
+   streamlit run rag_streamlit.py
+   ```
+
+   This will open a browser window at http://localhost:8501 with:
+   - Interactive chat interface with history
+   - Statistics dashboard showing loaded transcripts and embeddings
+   - Source citations for every answer
+   - Option to rebuild the vector store
+   - Clear chat history button
+
+   #### B. Command Line Interface
+   ```bash
+   python rag_meeting_qa.py
+   ```
+
+   CLI features:
+   - Interactive question-answer loop
+   - Type `rebuild` to rebuild the vector store from transcripts
+   - Type `exit` to quit
+
+## Configuration
+
+You can customize the system behavior using environment variables:
+
+```bash
+# Model Configuration
+export OLLAMA_MODEL="qwen3:8b"                    # Change the LLM model
+export EMBEDDING_MODEL="sentence-transformers/all-MiniLM-L6-v2"
+
+# Directories
+export TRANSCRIPT_DIR="./meeting_transcripts"
+export CHROMA_DB_DIR="./chroma_db"
+export LOG_DIR="./logs"
+
+# Text Processing
+export CHUNK_SIZE="1000"                          # Size of text chunks
+export CHUNK_OVERLAP="100"                        # Overlap between chunks
+
+# Retrieval
+export RETRIEVAL_K="5"                            # Number of documents to retrieve
+
+# Logging
+export LOG_LEVEL="INFO"                           # DEBUG, INFO, WARNING, ERROR
+```
+
+## Database Inspection Utility
+
+Inspect and analyze your vector database:
+
+```bash
+# Show database statistics (default)
+python inspect_chroma_db.py --stats
+
+# List records
+python inspect_chroma_db.py --list --limit 5
+
+# List records with full content
+python inspect_chroma_db.py --list --limit 5 --verbose
+
+# Search the database
+python inspect_chroma_db.py --search "meeting agenda" --top-k 3
+
+# Combine options
+python inspect_chroma_db.py --stats --list --limit 3
+```
+
+## Example Usage
+
+### Streamlit Interface
+
+1. Open http://localhost:8501
+2. Type your question in the chat input
+3. View the answer with expandable source citations
+4. Browse chat history
+5. Check statistics in the sidebar
+6. Rebuild vector store when you add new transcripts
+
+### CLI Interface
 
 ```
-git clone <your-repo-url>
-cd <your-repo-directory>
-```
+Enter your question (or 'exit'/'rebuild'): What did we decide about the Q3 roadmap?
 
-### 2. Install dependencies
-
-It's best to use a virtual environment. With [uv](https://github.com/astral-sh/uv):
-
-```
-uv venv
-source .venv/bin/activate
-uv pip install -r requirements.txt
-```
-
-### 3. Prepare your meeting transcripts
-- Create a folder called `meeting_transcripts` in the project root.
-- Add your `.txt` transcript files to this folder. Each file should contain the text of a meeting.
-
-### 4. Start your Ollama model
-- Make sure you have [Ollama](https://ollama.com/) installed and running locally.
-- Pull a model (e.g., qwen3:8b):
-  ```
-  ollama pull qwen3:8b
-  ollama serve
-  ```
-
-### 5. Run the QA system (CLI or Streamlit UI)
-
-#### **A. Command Line Interface**
-```
-python rag_meeting_qa.py
-
-```
-## 💡 Example Usage
-```
-Enter your question (or 'exit' to quit): What did we decide about the Q3 roadmap?
-
-Answer: ...
+------------------------------------------------------------
+Answer: Based on the meeting transcript, the team decided to focus
+on three key initiatives for Q3: improving the user authentication
+system, implementing the new dashboard, and migrating to the cloud
+infrastructure.
 
 Sources:
-- [First 100 characters of the relevant transcript chunk...]
+1. [meeting_2024_01_15.txt] The Q3 roadmap discussion revealed that
+we need to prioritize three major initiatives. First, we'll upgrade...
+2. [meeting_2024_01_22.txt] Following up on last week's roadmap
+discussion, the team agreed on the implementation timeline...
+------------------------------------------------------------
+```
+
+## Troubleshooting
+
+### Common Issues
+
+**Ollama not found?**
+- Make sure it's installed and running (`ollama serve`)
+- Verify the model is available: `ollama list`
+- Try pulling the model: `ollama pull qwen3:8b`
+
+**No transcripts found?**
+- Ensure your `.txt` files are in the `meeting_transcripts` folder
+- Check file permissions
+- Verify files have content and proper encoding (UTF-8 or Latin-1)
+
+**Vector store issues?**
+- Delete the `chroma_db` folder and let it rebuild
+- Use the `--rebuild` command in CLI or rebuild button in Streamlit
+- Check logs in the `logs` directory for detailed error messages
+
+**Dependency errors?**
+- Ensure Python 3.9+ is installed: `python --version`
+- Activate your virtual environment
+- Reinstall dependencies: `pip install -r requirements.txt --upgrade`
+
+**Streamlit not opening?**
+- Make sure Streamlit is installed: `pip install streamlit`
+- Check if port 8501 is available
+- Try specifying a different port: `streamlit run rag_streamlit.py --server.port 8502`
+
+**Docker issues?**
+- Make sure Docker is installed and running
+- Check logs: `docker logs rag-meeting-qa`
+- Restart container: `docker restart rag-meeting-qa`
+- Stop container: `docker stop rag-meeting-qa`
+- Remove container: `docker rm rag-meeting-qa`
+
+### Checking Logs
+
+Logs are stored in the `logs` directory:
+- `rag_meeting_qa.log` - CLI application logs
+- `rag_streamlit.log` - Streamlit application logs
+
+View recent logs:
+```bash
+tail -f logs/rag_meeting_qa.log
+```
+
+## How It Works
+
+This project uses several powerful technologies:
+
+- **[LangChain](https://python.langchain.com/)**: Orchestrates the RAG pipeline
+- **[ChromaDB](https://www.trychroma.com/)**: Local vector database for embeddings
+- **[HuggingFace Sentence Transformers](https://www.sbert.net/)**: Creates semantic embeddings
+- **[Ollama](https://ollama.com/)**: Runs local LLM models
+- **[Streamlit](https://streamlit.io/)**: Provides the interactive web interface
+
+### The RAG Pipeline
+
+1. **Document Loading**: Reads `.txt` files from the transcripts directory
+2. **Text Splitting**: Breaks documents into chunks with overlap for context
+3. **Embedding**: Converts text chunks to vector embeddings
+4. **Storage**: Persists embeddings in ChromaDB for fast retrieval
+5. **Query Processing**: Embeds your question and finds relevant chunks
+6. **Answer Generation**: Sends relevant chunks to Ollama LLM for answer generation
+7. **Source Citation**: Returns answer with source documents
+
+## Project Structure
 
 ```
-#### **B. Streamlit Interface (Recommended for local use!)**
-
+RAG-Meeting-Transcripts-QA-System/
+├── config.py                 # Configuration management
+├── rag_meeting_qa.py        # Core RAG functionality + CLI
+├── rag_streamlit.py         # Streamlit web interface
+├── inspect_chroma_db.py     # Database inspection utility
+├── requirements.txt         # Python dependencies
+├── Dockerfile              # Docker configuration
+├── .gitignore              # Git ignore patterns
+├── README.md               # This file
+├── meeting_transcripts/    # Your transcript files (create this)
+├── chroma_db/              # Vector database (auto-created)
+└── logs/                   # Application logs (auto-created)
 ```
-pip install streamlit  # if not already installed
-streamlit run rag_streamlit.py
-```
-- This will open a browser window at http://localhost:8501 where you can interact with your RAG system using a simple UI.
 
+## Contributing
 
-## 🧩 Troubleshooting
-- **Ollama not found?** Make sure it's installed and running (`ollama serve`).
-- **No transcripts found?** Ensure your `.txt` files are in the `meeting_transcripts` folder.
-- **Dependency errors?** Double-check you're using the right Python version (3.8+ recommended) and that your virtual environment is activated.
-- **Streamlit not opening?** Make sure you installed it (`pip install streamlit`) and that your browser allows popups.
-- **Docker issues?**
-  - Make sure Docker is installed and running on your machine
-  - If the container fails to start, check the logs with `docker logs rag-meeting-qa`
-  - If you need to restart the container: `docker restart rag-meeting-qa`
-  - To stop the container: `docker stop rag-meeting-qa`
-  - To remove the container: `docker rm rag-meeting-qa`
+Contributions are welcome! Please feel free to:
 
-## 📚 How it works
-This project uses [LangChain](https://python.langchain.com/), [ChromaDB](https://www.trychroma.com/), [HuggingFace Sentence Transformers](https://www.sbert.net/), [Ollama](https://ollama.com/), and [Streamlit](https://streamlit.io/) to create a fully local, private, and powerful QA system for your meeting notes.
+- Report bugs or issues
+- Suggest new features
+- Submit pull requests
+- Improve documentation
+
+## License
+
+See LICENSE file for details.
 
 ---
 
-Enjoy asking questions about your meetings! If you have ideas or run into issues, feel free to open an issue or contribute. 
+Enjoy asking questions about your meetings! If you have ideas or run into issues, feel free to open an issue or contribute.
